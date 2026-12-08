@@ -42,6 +42,11 @@ h2{font-size:22px;margin:0 0 6px;text-align:center}
 #intro .it{margin:6px 0 4px;font:700 clamp(24px,7vw,30px)/1.35 "Gowun Batang",serif;color:var(--navy)}
 #open{min-height:52px;padding:0 26px;border:0;border-radius:26px;background:var(--navy);color:#fff;font:17px "Gowun Dodum",sans-serif;cursor:pointer;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
+#vbtn{min-height:44px;padding:0 20px;border:1px solid var(--navy);border-radius:22px;background:#fff;color:var(--navy);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
+#vmodal{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(10,16,34,.92)}
+#vmodal[hidden]{display:none}
+#vframe{width:min(88vw,360px);aspect-ratio:9/16;max-height:78vh;border:0;border-radius:14px;background:#000}
+#vclose{min-height:44px;padding:0 22px;border:0;border-radius:22px;background:#fff;color:var(--navy);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
 #intro .ih{margin:0;font-size:13px;color:var(--soft)}
 body.lock{overflow:hidden}
 #hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:6;max-width:90%;padding:12px 16px;border-radius:14px;background:rgba(34,56,107,.92);color:#fff;font-size:14px;text-align:center}
@@ -59,6 +64,7 @@ body.lock{overflow:hidden}
   <div class="iarch"><img src="img/00.jpg" alt="이겸이"></div>
   <p class="it">이겸이의 첫 생일을<br>축하해 주세요</p>
   <button id="open">눌러서 초대장 열기 ♪</button>
+  <button id="vbtn">🎬 돌잔치 영상 보기</button>
   <p class="ih">음악이 함께 재생돼요</p>
 </div>
 <header class="cover">
@@ -191,6 +197,7 @@ footer .serif{color:#fff;font-size:20px;margin:0 0 6px}
   <div class="song"><p>🍅 이겸이가 좋아하는 노래</p><div id="yt"></div></div>
 </footer>
 <div id="hint" hidden></div>
+<div id="vmodal" hidden role="dialog" aria-label="돌잔치 영상"><iframe id="vframe" title="돌잔치 영상" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><button id="vclose">닫기</button></div>
 
 <script>
 {
@@ -242,6 +249,17 @@ document.getElementById('open').addEventListener('click',()=>{
   intro.classList.add('gone');document.body.classList.remove('lock');mu.hidden=false;
   setTimeout(()=>{if(!player||!ready||player.getPlayerState()!==1||player.isMuted()){setBtn(false);showHint('음악이 안 나오면 오른쪽 위 ‘소리 켜기’를 눌러 주세요')}},2500);
 });
+const VIDEO='8QEXW8QQKmo';
+const vm=document.getElementById('vmodal'),vf=document.getElementById('vframe');
+let wasPlaying=false;
+document.getElementById('vbtn').addEventListener('click',()=>{
+  wasPlaying=playing;if(playing&&player){player.pauseVideo();setBtn(false)}
+  vf.src=`https://www.youtube.com/embed/${VIDEO}?autoplay=1&playsinline=1&rel=0`;vm.hidden=false;
+});
+const closeV=()=>{vf.src='';vm.hidden=true;if(wasPlaying)play()};
+document.getElementById('vclose').addEventListener('click',closeV);
+vm.addEventListener('click',e=>{if(e.target===vm)closeV()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!vm.hidden)closeV()});
 mu.addEventListener('click',()=>{if(!ready)return;if(playing){player.pauseVideo();setBtn(false)}else{play();setTimeout(()=>{if(player.getPlayerState()!==1||player.isMuted())showHint('맨 아래 노래 영상의 ▶ 버튼을 눌러 주세요')},2000)}});
 }
 </script>
