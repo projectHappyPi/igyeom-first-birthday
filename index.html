@@ -45,7 +45,7 @@ h2{font-size:22px;margin:0 0 6px;text-align:center}
 #vbtn{min-height:44px;padding:0 20px;border:1px solid var(--navy);border-radius:22px;background:#fff;color:var(--navy);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
 #vmodal{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:rgba(10,16,34,.92)}
 #vmodal[hidden]{display:none}
-#vframe{width:min(88vw,360px);aspect-ratio:9/16;max-height:78vh;border:0;border-radius:14px;background:#000}
+#vframe{width:min(94vw,960px);aspect-ratio:16/9;border:0;border-radius:12px;background:#000;object-fit:contain}
 #vclose{min-height:44px;padding:0 22px;border:0;border-radius:22px;background:#fff;color:var(--navy);font:15px "Gowun Dodum",sans-serif;cursor:pointer}
 #intro .ih{margin:0;font-size:13px;color:var(--soft)}
 body.lock{overflow:hidden}
@@ -197,7 +197,7 @@ footer .serif{color:#fff;font-size:20px;margin:0 0 6px}
   <div class="song"><p>🍅 이겸이가 좋아하는 노래</p><div id="yt"></div></div>
 </footer>
 <div id="hint" hidden></div>
-<div id="vmodal" hidden role="dialog" aria-label="돌잔치 영상"><iframe id="vframe" title="돌잔치 영상" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe><button id="vclose">닫기</button></div>
+<div id="vmodal" hidden role="dialog" aria-label="돌잔치 영상"><video id="vframe" controls playsinline preload="none" poster="img/00.jpg"></video><button id="vclose">닫기</button></div>
 
 <script>
 {
@@ -249,14 +249,14 @@ document.getElementById('open').addEventListener('click',()=>{
   intro.classList.add('gone');document.body.classList.remove('lock');mu.hidden=false;
   setTimeout(()=>{if(!player||!ready||player.getPlayerState()!==1||player.isMuted()){setBtn(false);showHint('음악이 안 나오면 오른쪽 위 ‘소리 켜기’를 눌러 주세요')}},2500);
 });
-const VIDEO='8QEXW8QQKmo';
+const VIDEO='video/igyeom-dol.mp4';
 const vm=document.getElementById('vmodal'),vf=document.getElementById('vframe');
 let wasPlaying=false;
 document.getElementById('vbtn').addEventListener('click',()=>{
   wasPlaying=playing;if(playing&&player){player.pauseVideo();setBtn(false)}
-  vf.src=`https://www.youtube.com/embed/${VIDEO}?autoplay=1&playsinline=1&rel=0`;vm.hidden=false;
+  vf.src=VIDEO;vm.hidden=false;vf.play().catch(()=>{});
 });
-const closeV=()=>{vf.src='';vm.hidden=true;if(wasPlaying)play()};
+const closeV=()=>{vf.pause();vf.removeAttribute('src');vf.load();vm.hidden=true;if(wasPlaying)play()};
 document.getElementById('vclose').addEventListener('click',closeV);
 vm.addEventListener('click',e=>{if(e.target===vm)closeV()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!vm.hidden)closeV()});
